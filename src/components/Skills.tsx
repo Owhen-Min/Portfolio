@@ -1,6 +1,5 @@
 import { useRef, useState } from "react";
-import { TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { Root as TooltipRoot } from "@radix-ui/react-tooltip";
+import { TooltipRoot, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 import { techs } from "@/data/techStack.json";
 
@@ -114,7 +113,7 @@ export default function Skills() {
                       <TooltipProvider key={tech.name}>
                         <TooltipRoot
                           open={openSkill === tech.name}
-                          onOpenChange={(open) =>
+                          onOpenChange={(open: boolean) =>
                             setOpenSkill((current) =>
                               open ? tech.name : current === tech.name ? null : current,
                             )
@@ -148,11 +147,10 @@ export default function Skills() {
                           </TooltipTrigger>
                           <TooltipContent
                             side="bottom"
-                            align="start"
                             sideOffset={8}
                             collisionPadding={20}
                           >
-                            <ul className="max-w-[min(300px,calc(100vw-3rem))] list-disc space-y-2 pl-4 text-sm leading-7 font-normal break-keep md:max-w-[500px]">
+                            <ul className="list-disc space-y-2 pl-4 text-sm leading-7 font-normal break-keep">
                               {tech.description.map((d: string, idx: number) => (
                                 <li key={idx}>{d}</li>
                               ))}

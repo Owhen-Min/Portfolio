@@ -23,6 +23,18 @@ function TooltipProvider({
   );
 }
 
+const TriggerContext = React.createContext<React.RefObject<HTMLButtonElement | null> | null>(null);
+const viewportInset = 20;
+
+function TooltipRoot(props: React.ComponentProps<typeof TooltipPrimitive.Root>) {
+  const trigger = React.useRef<HTMLButtonElement>(null);
+  return (
+    <TriggerContext.Provider value={trigger}>
+      <TooltipPrimitive.Root {...props} />
+    </TriggerContext.Provider>
+  );
+}
+
 function Tooltip({ children, ...props }: React.ComponentProps<typeof TooltipPrimitive.Root>) {
   const [open, setOpen] = React.useState(false);
   const isTouch = React.useRef(false);
@@ -59,14 +71,14 @@ function Tooltip({ children, ...props }: React.ComponentProps<typeof TooltipPrim
 
   return (
     <TooltipProvider>
-      <TooltipPrimitive.Root
+      <TooltipRoot
         data-slot="tooltip"
         open={isTouch.current ? open : undefined}
         onOpenChange={isTouch.current ? setOpen : undefined}
         {...props}
       >
         {enhancedChildren}
-      </TooltipPrimitive.Root>
+      </TooltipRoot>
     </TooltipProvider>
   );
 }
@@ -74,7 +86,8 @@ function Tooltip({ children, ...props }: React.ComponentProps<typeof TooltipPrim
 Tooltip.displayName = "Tooltip";
 
 function TooltipTrigger({ ...props }: React.ComponentProps<typeof TooltipPrimitive.Trigger>) {
-  return <TooltipPrimitive.Trigger data-slot="tooltip-trigger" {...props} />;
+  const trigger = React.useContext(TriggerContext);
+  return <TooltipPrimitive.Trigger ref={trigger} data-slot="tooltip-trigger" {...props} />;
 }
 TooltipTrigger.displayName = "TooltipTrigger";
 
@@ -84,22 +97,54 @@ function TooltipContent({
   children,
   ...props
 }: React.ComponentProps<typeof TooltipPrimitive.Content>) {
+  const trigger = React.useContext(TriggerContext);
+  const [content, setContent] = React.useState<HTMLDivElement | null>(null);
+  const [placement, setPlacement] = React.useState<"start" | "end" | "shift">("start");
+
+  React.useLayoutEffect(() => {
+    const anchor = trigger?.current;
+    if (!anchor || !content) return;
+    const measure = () => {
+      const { left, right } = anchor.getBoundingClientRect();
+      const width = content.offsetWidth;
+      if (left + width <= document.documentElement.clientWidth - viewportInset) {
+        setPlacement("start");
+      } else {
+        setPlacement(right - width >= viewportInset ? "end" : "shift");
+      }
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(anchor);
+    observer.observe(content);
+    window.addEventListener("resize", measure);
+    window.addEventListener("scroll", measure, true);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", measure);
+      window.removeEventListener("scroll", measure, true);
+    };
+  }, [content, trigger]);
+
   return (
     <TooltipPrimitive.Portal>
       <TooltipPrimitive.Content
         data-slot="tooltip-content"
+        ref={setContent}
+        align={placement === "start" ? "start" : "end"}
+        data-tail={placement}
         sideOffset={sideOffset}
         className={cn(
-          "bg-primary text-primary-foreground animate-in fade-in-0 zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 z-50 w-fit origin-(--radix-tooltip-content-transform-origin) rounded-md px-3 py-1.5 text-xs text-balance",
+          "bg-primary text-primary-foreground animate-in fade-in-0 zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 z-50 w-max max-w-[min(30rem,calc(100vw_-_40px))] break-keep [overflow-wrap:anywhere] origin-(--radix-tooltip-content-transform-origin) rounded-md px-3 py-1.5 text-xs",
           className
         )}
         {...props}
       >
         {children}
-        <TooltipPrimitive.Arrow className="bg-primary fill-primary z-50 size-2.5 translate-x-[calc(-500%)] translate-y-[calc(-50%_-_2px)] rotate-45 rounded-[2px]" />
+        {placement === "shift" && <TooltipPrimitive.Arrow className="fill-primary" />}
       </TooltipPrimitive.Content>
     </TooltipPrimitive.Portal>
   );
 }
 
-export { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider };
+export { TooltipRoot, Tooltip, TooltipTrigger, TooltipContent, TooltipProvider };

@@ -316,3 +316,18 @@ html {
     transition: none;
   }
 }
+
+[data-slot="tooltip-content"]:is([data-tail="start"], [data-tail="end"])::before {
+  content: "";
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: inherit;
+  transform: rotate(45deg);
+  --tail-inset: min(12px, calc(var(--radix-tooltip-trigger-width) / 2 - 4px));
+}
+
+[data-tail="start"]::before { left: var(--tail-inset); }
+[data-tail="end"]::before { right: var(--tail-inset); }
+[data-slot="tooltip-content"][data-side="bottom"]::before { top: -4px; }
+[data-slot="tooltip-content"][data-side="top"]::before { bottom: -4px; }
