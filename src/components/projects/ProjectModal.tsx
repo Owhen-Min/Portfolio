@@ -110,7 +110,7 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
           </button>
         </div>
 
-        <div className="project-modal-scroll flex-1 overflow-y-auto overscroll-contain">
+        <div className="project-modal-scroll [scrollbar-gutter:stable] flex-1 overflow-y-auto overscroll-contain">
           <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-8 sm:py-6 lg:px-12">
             <section aria-label="프로젝트 요약" className="space-y-2">
               <p id={descriptionId} className="text-base leading-relaxed text-slate-700">{project.summary}</p>
@@ -127,12 +127,21 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
             {project.details.screenshots.length > 0 && (
               <section aria-label="주요 개발 내용" className="mt-6">
                 {project.details.screenshots.map((screen) => (
-                  <article key={screen.title} className="mt-4 grid gap-4 border-t border-slate-200 pt-5 md:grid-cols-[2fr_3fr] md:gap-8">
+                  <article key={screen.title} className="mt-4 grid gap-4 border-t border-slate-200 pt-5 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:gap-8">
                     <div>
                       <h3 className="text-lg font-bold leading-snug break-keep text-slate-900 sm:text-xl">{screen.title}</h3>
                       <p className="mt-2 text-sm leading-7 text-slate-700">{screen.description}</p>
                     </div>
-                    {screen.image && <img src={screen.image} alt={screen.alt} loading="lazy" className="max-h-[65dvh] w-full rounded-lg bg-slate-50 object-contain" />}
+                    {screen.image && (
+                      <img
+                        src={screen.image}
+                        alt={screen.alt}
+                        width={screen.width}
+                        height={screen.height}
+                        loading="lazy"
+                        className="h-auto max-h-[65dvh] w-full self-start rounded-lg bg-slate-50 object-contain"
+                      />
+                    )}
                   </article>
                 ))}
               </section>
