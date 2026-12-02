@@ -21,7 +21,20 @@ const navItems = [
 function App() {
   const [activeSection, setActiveSection] = useState(sectionIds[0]);
   const [isOpen, setIsOpen] = useState(false);
+  const [headerHidden, setHeaderHidden] = useState(false);
   const handleNavigation = useSectionSnap(sectionIds);
+
+  useEffect(() => {
+    let anchor = window.scrollY;
+    const onScroll = () => {
+      const y = Math.max(0, window.scrollY);
+      if (y > 60 && Math.abs(y - anchor) < 10) return;
+      setHeaderHidden(y > 60 && y > anchor);
+      anchor = y;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     // 뷰포트 중앙선을 지나는 섹션 하나만 활성으로 잡아, 화면보다 긴 섹션도 동일하게 처리한다.
@@ -46,7 +59,10 @@ function App() {
 
   return (
     <Theme className="portfolio-theme">
-      <header className="surface-paper fixed top-0 left-0 z-100 h-15 w-full border-b border-slate-900/5">
+      <header
+        data-hidden={headerHidden && !isOpen}
+        className="portfolio-header surface-paper fixed top-0 left-0 z-100 h-15 w-full border-b border-slate-900/5"
+      >
         <div className="portfolio-container flex h-full items-center justify-between">
           <h1
             className="cursor-pointer text-start text-xl"
