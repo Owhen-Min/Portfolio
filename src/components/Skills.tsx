@@ -93,7 +93,7 @@ export default function Skills() {
                 setActiveCategory(nearestIndex);
               }
             }}
-            className="relative flex w-full snap-x snap-mandatory items-start gap-4 overflow-x-auto overscroll-x-contain pb-3 [scrollbar-width:none] md:grid md:grid-cols-[repeat(2,minmax(0,12rem))] md:justify-start md:gap-x-12 md:gap-y-16 md:overflow-visible lg:grid-cols-[repeat(4,minmax(0,12rem))] xl:gap-x-18 [&::-webkit-scrollbar]:hidden"
+            className="relative flex w-full snap-x snap-mandatory items-start gap-auto overflow-x-auto overscroll-x-contain pb-3 [scrollbar-width:none] md:grid md:grid-cols-[repeat(2,minmax(0,12rem))] md:justify-evenly lg:justify-between md:gap-x-6 md:gap-y-16 md:overflow-visible lg:grid-cols-[repeat(4,minmax(0,12rem))] [&::-webkit-scrollbar]:hidden"
           >
             {categories.map(([category, techList]) => (
               <div
