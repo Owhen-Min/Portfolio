@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { QuestionMarkCircledIcon } from "@radix-ui/react-icons";
 import { TooltipRoot, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 import { techs } from "@/data/techStack.json";
@@ -44,7 +45,29 @@ export default function Skills() {
   return (
     <section id="skills" className="snap-section section-layout surface-paper">
       <div className="portfolio-container section-stack">
-        <h2 className="section-title">Skills</h2>
+        <div className="flex items-center gap-2">
+          <h2 className="section-title">Skills</h2>
+          <TooltipProvider>
+            <TooltipRoot
+              open={openSkill === "skills-help"}
+              onOpenChange={(open: boolean) =>
+                setOpenSkill((current) => open ? "skills-help" : current === "skills-help" ? null : current)
+              }
+            >
+              <TooltipTrigger
+                type="button"
+                aria-label="기술 카드 사용 안내"
+                onClick={() => setOpenSkill("skills-help")}
+                className="grid size-8 place-items-center rounded-full focus-visible:outline-2"
+              >
+                <QuestionMarkCircledIcon aria-hidden="true" className="size-[15px] sm:size-5" />
+              </TooltipTrigger>
+              <TooltipContent side="bottom" sideOffset={8} collisionPadding={20}>
+                <p className="text-base">기술 카드에 마우스를 올리거나 카드를 탭하면 해당 기술을 프로젝트에서 어떻게 활용했는지 볼 수 있어요.</p>
+              </TooltipContent>
+            </TooltipRoot>
+          </TooltipProvider>
+        </div>
 
         <div className="section-group">
           <nav
