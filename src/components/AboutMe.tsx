@@ -13,11 +13,9 @@ import { QuestionMarkCircledIcon } from "@radix-ui/react-icons";
 
 const activityTooltipPlacement = {
   side: "bottom",
-  align: "start",
   sideOffset: 8,
   sticky: "always",
-  // Keep horizontal collision handling while allowing content below the viewport.
-  collisionPadding: { left: 20, right: 20, bottom: -Number.MAX_SAFE_INTEGER },
+  collisionPadding: 20,
 } as const;
 
 interface Activity {
@@ -54,7 +52,6 @@ export default function AboutMe() {
               </TooltipTrigger>
               <TooltipContent
                 {...activityTooltipPlacement}
-                className="max-w-[40vw] break-keep [&_svg]:translate-x-0"
               >
                 <p className="text-base">
                   호버 시 설명이 나타납니다. 스와이프 시 다른 활동들이 나타납니다.
@@ -128,7 +125,6 @@ export default function AboutMe() {
                   </TooltipTrigger>
                   <TooltipContent
                     {...activityTooltipPlacement}
-                    className="max-w-[70vw] break-keep md:max-w-[40vw]"
                   >
                     <p className="text-base">{activity.description}</p>
                   </TooltipContent>

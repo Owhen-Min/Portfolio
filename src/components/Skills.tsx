@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
-import { TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { Root as TooltipRoot } from "@radix-ui/react-tooltip";
+import { QuestionMarkCircledIcon } from "@radix-ui/react-icons";
+import { TooltipRoot, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 import { techs } from "@/data/techStack.json";
 
@@ -45,7 +45,29 @@ export default function Skills() {
   return (
     <section id="skills" className="snap-section section-layout surface-paper">
       <div className="portfolio-container section-stack">
-        <h2 className="section-title">Skills</h2>
+        <div className="flex items-center gap-2">
+          <h2 className="section-title">Skills</h2>
+          <TooltipProvider>
+            <TooltipRoot
+              open={openSkill === "skills-help"}
+              onOpenChange={(open: boolean) =>
+                setOpenSkill((current) => open ? "skills-help" : current === "skills-help" ? null : current)
+              }
+            >
+              <TooltipTrigger
+                type="button"
+                aria-label="기술 카드 사용 안내"
+                onClick={() => setOpenSkill("skills-help")}
+                className="grid size-8 place-items-center rounded-full focus-visible:outline-2"
+              >
+                <QuestionMarkCircledIcon aria-hidden="true" className="size-[15px] sm:size-5" />
+              </TooltipTrigger>
+              <TooltipContent side="bottom" sideOffset={8} collisionPadding={20}>
+                <p className="text-base">기술 카드에 마우스를 올리거나 카드를 탭하면 해당 기술을 프로젝트에서 어떻게 활용했는지 볼 수 있어요.</p>
+              </TooltipContent>
+            </TooltipRoot>
+          </TooltipProvider>
+        </div>
 
         <div className="section-group">
           <nav
@@ -94,7 +116,7 @@ export default function Skills() {
                 setActiveCategory(nearestIndex);
               }
             }}
-            className="relative flex w-full snap-x snap-mandatory items-start gap-4 overflow-x-auto overscroll-x-contain pb-3 [scrollbar-width:none] md:grid md:grid-cols-[repeat(2,minmax(0,12rem))] md:justify-start md:gap-x-12 md:gap-y-16 md:overflow-visible lg:grid-cols-[repeat(4,minmax(0,12rem))] xl:gap-x-18 [&::-webkit-scrollbar]:hidden"
+            className="relative flex w-full snap-x snap-mandatory items-start gap-auto overflow-x-auto overscroll-x-contain pb-3 [scrollbar-width:none] md:grid md:grid-cols-[repeat(2,minmax(0,12rem))] md:justify-evenly lg:justify-between md:gap-x-6 md:gap-y-16 md:overflow-visible lg:grid-cols-[repeat(4,minmax(0,12rem))] [&::-webkit-scrollbar]:hidden"
           >
             {categories.map(([category, techList]) => (
               <div
@@ -114,7 +136,7 @@ export default function Skills() {
                       <TooltipProvider key={tech.name}>
                         <TooltipRoot
                           open={openSkill === tech.name}
-                          onOpenChange={(open) =>
+                          onOpenChange={(open: boolean) =>
                             setOpenSkill((current) =>
                               open ? tech.name : current === tech.name ? null : current,
                             )
@@ -148,11 +170,10 @@ export default function Skills() {
                           </TooltipTrigger>
                           <TooltipContent
                             side="bottom"
-                            align="start"
                             sideOffset={8}
                             collisionPadding={20}
                           >
-                            <ul className="max-w-[min(300px,calc(100vw-3rem))] list-disc space-y-2 pl-4 text-sm leading-7 font-normal break-keep md:max-w-[500px]">
+                            <ul className="list-disc space-y-2 pl-4 text-sm leading-7 font-normal break-keep">
                               {tech.description.map((d: string, idx: number) => (
                                 <li key={idx}>{d}</li>
                               ))}
