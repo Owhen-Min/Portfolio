@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, type ReactNode } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import { createPortal } from "react-dom";
 import { ExternalLink, Github, X } from "lucide-react";
 
@@ -12,6 +13,9 @@ interface ProjectModalProps {
 }
 
 export default function ProjectModal({ project, onClose }: ProjectModalProps) {
+  const reduceMotion = useReducedMotion();
+  const duration = reduceMotion ? 0 : 0.22;
+  const exitDuration = reduceMotion ? 0 : 0.15;
   const titleId = useId();
   const descriptionId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -61,13 +65,21 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
   }, [onClose]);
 
   return createPortal(
-    <div
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration, ease: "easeOut" }}
+      exit={{ opacity: 0, transition: { duration: exitDuration, ease: "easeIn" } }}
       className="fixed inset-0 z-[200] flex items-center justify-center bg-slate-950/80 p-[5vw] backdrop-blur-[2px]"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <div
+      <motion.div
+        initial={{ y: reduceMotion ? 0 : 12, scale: reduceMotion ? 1 : 0.985 }}
+        animate={{ y: 0, scale: 1 }}
+        transition={{ duration, ease: "easeOut" }}
+        exit={{ y: reduceMotion ? 0 : 6, scale: reduceMotion ? 1 : 0.99, transition: { duration: exitDuration, ease: "easeIn" } }}
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
@@ -98,7 +110,7 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
           </button>
         </div>
 
-        <div className="project-modal-scroll flex-1 overflow-y-auto overscroll-contain">
+        <div className="project-modal-scroll [scrollbar-gutter:stable] flex-1 overflow-y-auto overscroll-contain">
           <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-8 sm:py-6 lg:px-12">
             <section aria-label="프로젝트 요약" className="space-y-2">
               <p id={descriptionId} className="text-base leading-relaxed text-slate-700">{project.summary}</p>
@@ -115,12 +127,21 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
             {project.details.screenshots.length > 0 && (
               <section aria-label="주요 개발 내용" className="mt-6">
                 {project.details.screenshots.map((screen) => (
-                  <article key={screen.title} className="mt-4 grid gap-4 border-t border-slate-200 pt-5 md:grid-cols-[2fr_3fr] md:gap-8">
+                  <article key={screen.title} className="mt-4 grid gap-4 border-t border-slate-200 pt-5 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:gap-8">
                     <div>
                       <h3 className="text-lg font-bold leading-snug break-keep text-slate-900 sm:text-xl">{screen.title}</h3>
                       <p className="mt-2 text-sm leading-7 text-slate-700">{screen.description}</p>
                     </div>
-                    {screen.image && <img src={screen.image} alt={screen.alt} loading="lazy" className="max-h-[65dvh] w-full rounded-lg bg-slate-50 object-contain" />}
+                    {screen.image && (
+                      <img
+                        src={screen.image}
+                        alt={screen.alt}
+                        width={screen.width}
+                        height={screen.height}
+                        loading="lazy"
+                        className="h-auto max-h-[65dvh] w-full self-start rounded-lg bg-slate-50 object-contain"
+                      />
+                    )}
                   </article>
                 ))}
               </section>
@@ -134,8 +155,8 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
             </details>
           </div>
         </div>
-      </div>
-    </div>,
+      </motion.div>
+    </motion.div>,
     document.body
   );
 }

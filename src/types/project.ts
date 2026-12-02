@@ -5,6 +5,8 @@ export interface ProjectTech {
 
 export interface ProjectScreenshot {
   image: string;
+  width?: number;
+  height?: number;
   alt: string;
   title: string;
   description: string;

@@ -1,3 +1,4 @@
+import { AnimatePresence } from "framer-motion";
 import { useCallback, useState } from "react";
 
 import { projects as projectData } from "@/data/projects.json";
@@ -32,7 +33,9 @@ export default function Projects() {
         </div>
       </div>
 
-      {selectedProject && <ProjectModal project={selectedProject} onClose={closeModal} />}
+      <AnimatePresence>
+        {selectedProject && <ProjectModal key={selectedProject.id} project={selectedProject} onClose={closeModal} />}
+      </AnimatePresence>
     </section>
   );
 }
