@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, type ReactNode } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import { createPortal } from "react-dom";
 import { ExternalLink, Github, X } from "lucide-react";
 
@@ -12,6 +13,9 @@ interface ProjectModalProps {
 }
 
 export default function ProjectModal({ project, onClose }: ProjectModalProps) {
+  const reduceMotion = useReducedMotion();
+  const duration = reduceMotion ? 0 : 0.22;
+  const exitDuration = reduceMotion ? 0 : 0.15;
   const titleId = useId();
   const descriptionId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -61,13 +65,21 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
   }, [onClose]);
 
   return createPortal(
-    <div
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration, ease: "easeOut" }}
+      exit={{ opacity: 0, transition: { duration: exitDuration, ease: "easeIn" } }}
       className="fixed inset-0 z-[200] flex items-center justify-center bg-slate-950/80 p-[5vw] backdrop-blur-[2px]"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <div
+      <motion.div
+        initial={{ y: reduceMotion ? 0 : 12, scale: reduceMotion ? 1 : 0.985 }}
+        animate={{ y: 0, scale: 1 }}
+        transition={{ duration, ease: "easeOut" }}
+        exit={{ y: reduceMotion ? 0 : 6, scale: reduceMotion ? 1 : 0.99, transition: { duration: exitDuration, ease: "easeIn" } }}
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
@@ -134,8 +146,8 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
             </details>
           </div>
         </div>
-      </div>
-    </div>,
+      </motion.div>
+    </motion.div>,
     document.body
   );
 }
