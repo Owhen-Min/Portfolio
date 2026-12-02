@@ -1,5 +1,6 @@
 import { Swiper, SwiperSlide } from "swiper/react";
-import { Grid } from "swiper/modules";
+import { Grid, Navigation } from "swiper/modules";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { activities } from "@/data/activities.json";
 
 import "swiper/css";
@@ -9,6 +10,15 @@ import "@radix-ui/themes/styles.css";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 import { QuestionMarkCircledIcon } from "@radix-ui/react-icons";
+
+const activityTooltipPlacement = {
+  side: "bottom",
+  align: "start",
+  sideOffset: 8,
+  sticky: "always",
+  // Keep horizontal collision handling while allowing content below the viewport.
+  collisionPadding: { left: 20, right: 20, bottom: -Number.MAX_SAFE_INTEGER },
+} as const;
 
 interface Activity {
   key: string;
@@ -42,16 +52,38 @@ export default function AboutMe() {
               <TooltipTrigger>
                 <QuestionMarkCircledIcon className="h-[15px] w-[15px] sm:h-5 sm:w-5" />
               </TooltipTrigger>
-              <TooltipContent className="max-w-[40vw] break-keep">
+              <TooltipContent
+                {...activityTooltipPlacement}
+                className="max-w-[40vw] break-keep [&_svg]:translate-x-0"
+              >
                 <p className="text-base">
                   호버 시 설명이 나타납니다. 스와이프 시 다른 활동들이 나타납니다.
                 </p>
               </TooltipContent>
             </Tooltip>
+            <div className="ml-auto flex items-center sm:hidden">
+              <button
+                id="activities-prev"
+                type="button"
+                aria-label="이전 활동"
+                className="grid size-11 place-items-center text-slate-700 disabled:opacity-30"
+              >
+                <ChevronLeft size={22} aria-hidden="true" />
+              </button>
+              <button
+                id="activities-next"
+                type="button"
+                aria-label="다음 활동"
+                className="grid size-11 place-items-center text-slate-700 disabled:opacity-30"
+              >
+                <ChevronRight size={22} aria-hidden="true" />
+              </button>
+            </div>
           </div>
           <Swiper
             className="grid-swiper h-40 w-full select-none"
-            modules={[Grid]}
+            modules={[Grid, Navigation]}
+            navigation={{ prevEl: "#activities-prev", nextEl: "#activities-next" }}
             grid={{
               rows: 2,
               fill: "row",
@@ -94,7 +126,10 @@ export default function AboutMe() {
                       <p className="section-meta">{activity.period}</p>
                     </div>
                   </TooltipTrigger>
-                  <TooltipContent className="max-w-[70vw] break-keep md:max-w-[40vw]">
+                  <TooltipContent
+                    {...activityTooltipPlacement}
+                    className="max-w-[70vw] break-keep md:max-w-[40vw]"
+                  >
                     <p className="text-base">{activity.description}</p>
                   </TooltipContent>
                 </Tooltip>
